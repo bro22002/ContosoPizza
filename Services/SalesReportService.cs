@@ -19,29 +19,22 @@ public static class SalesReportService
         foreach (var file in files)
         {
             var fileTotal = 0m;
-            try
+            var lines = File.ReadAllLines(file);
+            foreach (var line in lines)
             {
-                var lines = File.ReadAllLines(file);
-                foreach (var line in lines)
-                {
-                    if (string.IsNullOrWhiteSpace(line))
-                        continue;
+                if (string.IsNullOrWhiteSpace(line))
+                    continue;
 
-                    var cleaned = line.Trim()
-                                     .Replace("$", string.Empty)
-                                     .Replace("€", string.Empty)
-                                     .Replace("£", string.Empty)
-                                     .Replace(",", string.Empty)
-                                     .Replace("(", "-")
-                                     .Replace(")", string.Empty);
+                var cleaned = line.Trim()
+                                 .Replace("$", string.Empty)
+                                 .Replace("€", string.Empty)
+                                 .Replace("£", string.Empty)
+                                 .Replace(",", string.Empty)
+                                 .Replace("(", "-")
+                                 .Replace(")", string.Empty);
 
-                    if (decimal.TryParse(cleaned, NumberStyles.Number | NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value))
-                        fileTotal += value;
-                }
-            }
-            catch
-            {
-                continue;
+                if (decimal.TryParse(cleaned, NumberStyles.Number | NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value))
+                    fileTotal += value;
             }
 
             fileDetails.Add((Path.GetFileName(file), fileTotal));
